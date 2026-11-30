@@ -3,12 +3,14 @@ AC编号 | 状态项 | 期望值 | 实测值 | 证据文件
 AC1 | segment-bar visible | true | true | docs/checks/screenshots/ac1-cross-tier-bar.png
 AC1 | segment count | 2 | 2 | docs/checks/screenshots/ac1-cross-tier-bar.png
 AC1 | segment amounts (fen) | 10000,190000 | 10000,190000 | docs/checks/screenshots/ac1-cross-tier-bar.png
-AC1 | segment rate (bp) | 550,550 | 550,550 | docs/checks/screenshots/ac1-cross-tier-bar.png
+AC1 | segment rate (bp) | 550,412 | 550,412 | docs/checks/screenshots/ac1-cross-tier-bar.png
+AC1 | two segments use different rates | true | true | docs/checks/screenshots/ac1-cross-tier-bar.png
 AC1 | sum of segments = commissionable base | 200000 | 200000 | docs/checks/screenshots/ac1-cross-tier-bar.png
 AC1 | bar width ratio = amount ratio | 1:19 | 44:796 px | docs/checks/screenshots/ac1-cross-tier-bar.png
+AC1 | deep-rate formula row | 550 × 7500 ÷ 10000 = 412 | present | docs/checks/screenshots/ac1-cross-tier-bar.png
 AC2 | copy status | copied | copied | docs/checks/screenshots/ac2-copied-state.png
-AC2 | rendered step rows | >0 | 12 | docs/checks/screenshots/ac2-copied-state.png
-AC2 | clipboard step lines | 12 | 12 | docs/checks/ac2-clipboard.txt
+AC2 | rendered step rows | >0 | 14 | docs/checks/screenshots/ac2-copied-state.png
+AC2 | clipboard step lines | 14 | 14 | docs/checks/ac2-clipboard.txt
 AC2 | line-by-line identical | true | true | docs/checks/ac2-clipboard.txt
 AC3 | role label | 业务员 | 业务员 | docs/checks/screenshots/ac3-salesperson-view.png
 AC3 | draft picker nodes | 0 | 0 | docs/checks/screenshots/ac3-salesperson-view.png
@@ -18,8 +20,8 @@ EXTRA | external network requests | 0 | 0 | docs/checks/ac-states.log
 EXTRA | localStorage entries before saving samples | 0 | 0 | docs/checks/ac-states.log
 
 # 截图字节数（statSync 实测）
-AC1 | docs/checks/screenshots/ac1-cross-tier-bar.png | - | 50754 | docs/checks/screenshots/ac1-cross-tier-bar.png
-AC2 | docs/checks/screenshots/ac2-copied-state.png | - | 113572 | docs/checks/screenshots/ac2-copied-state.png
-AC3 | docs/checks/screenshots/ac3-salesperson-view.png | - | 100926 | docs/checks/screenshots/ac3-salesperson-view.png
+AC1 | docs/checks/screenshots/ac1-cross-tier-bar.png | - | 57486 | docs/checks/screenshots/ac1-cross-tier-bar.png
+AC2 | docs/checks/screenshots/ac2-copied-state.png | - | 120392 | docs/checks/screenshots/ac2-copied-state.png
+AC3 | docs/checks/screenshots/ac3-salesperson-view.png | - | 107344 | docs/checks/screenshots/ac3-salesperson-view.png
 
 EXIT=0

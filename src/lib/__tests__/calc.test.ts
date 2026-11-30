@@ -29,30 +29,48 @@ describe("calc engine", () => {
     expect(formatFen(101)).toBe("1.01");
   });
 
-  it("splits a 7% discount into the 5% allowance part and the 2% excess part: 10000 + 190000 fen", () => {
+  it("splits a 7% discount into the 5% allowance part and the 190000 fen rest, at two different rates", () => {
     const rule = pickRule();
     const segs = splitSegments(200000, 7, rule, 6);
     expect(segs).toHaveLength(2);
+    // 第 1 档系数 7500/10000：550 × 7500 ÷ 10000 = 412 基点
     expect(segs[0]).toMatchObject({ tierNo: 1, amountFen: 10000, rateBp: 550, commissionFen: 550 });
-    expect(segs[1]).toMatchObject({ tierNo: 2, amountFen: 190000, rateBp: 550, commissionFen: 10450 });
+    expect(segs[1]).toMatchObject({ tierNo: 2, amountFen: 190000, rateBp: 412, commissionFen: 7828 });
+    expect(segs[1].rateBp).toBeLessThan(segs[0].rateBp);
     expect(segs.reduce((s, x) => s + x.amountFen, 0)).toBe(200000);
     expect(segs.map((s) => s.widthBp)).toEqual([500, 9500]);
+    expect(segs.reduce((s, x) => s + x.commissionFen, 0)).toBe(8378);
   });
 
   it("reduces the rate of the excess part once the tier allowance is exceeded", () => {
     const rule = pickRule({ ...DEFAULT_PARAMS, memberLevel: "GOLD" });
     const segs = splitSegments(200000, 9, rule, 6);
     expect(segs[0].rateBp).toBe(650);
-    expect(segs[1].rateBp).toBe(650);
+    expect(segs[1].rateBp).toBe(487); // 650 × 7500 ÷ 10000
+    expect(segs[1].rateBp).not.toBe(segs[0].rateBp);
     const deep = splitSegments(200000, 15, rule, 6);
     expect(deep).toHaveLength(2);
     expect(deep[0].amountFen).toBe(10000);
     expect(deep[1].amountFen).toBe(190000);
-    expect(deep[1].rateBp).toBe(650);
+    expect(deep[1].rateBp).toBe(487);
     const tier3 = splitSegments(200000, 20, rule, 30);
     expect(tier3[0].amountFen).toBe(24000);
     expect(tier3[1].amountFen).toBe(176000);
-    expect(tier3[1].rateBp).toBe(650);
+    expect(tier3[1].rateBp).toBe(325); // 第 3 档系数 5000/10000：650 × 5000 ÷ 10000
+  });
+
+  it("keeps the deep rate strictly below the tier rate for every rule on the ladder", () => {
+    const levels = ["BASIC", "SILVER", "GOLD", "PLATINUM"] as const;
+    levels.forEach((level) => {
+      const rule = pickRule({ ...DEFAULT_PARAMS, memberLevel: level });
+      [6, 18, 30].forEach((leaseMonths) => {
+        const segs = splitSegments(200000, 60, rule, leaseMonths);
+        expect(segs).toHaveLength(2);
+        expect(segs[1].rateBp).toBeGreaterThan(0);
+        expect(segs[1].rateBp).toBeLessThan(segs[0].rateBp);
+        expect(segs[0].amountFen + segs[1].amountFen).toBe(200000);
+      });
+    });
   });
 
   it("returns a single segment when the discount stays inside the allowance", () => {

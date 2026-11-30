@@ -1,5 +1,5 @@
 {
-  "clipboardLines": 12,
+  "clipboardLines": 14,
   "clipMatchesDom": true,
   "segments": [
     {
@@ -11,7 +11,7 @@
     {
       "tier": "2",
       "amountFen": 190000,
-      "rateBp": 550,
+      "rateBp": 412,
       "px": 796
     }
   ],
@@ -20,15 +20,15 @@
   "png": {
     "ac1": {
       "path": "docs/checks/screenshots/ac1-cross-tier-bar.png",
-      "bytes": 50754
+      "bytes": 57486
     },
     "ac2": {
       "path": "docs/checks/screenshots/ac2-copied-state.png",
-      "bytes": 113572
+      "bytes": 120392
     },
     "ac3": {
       "path": "docs/checks/screenshots/ac3-salesperson-view.png",
-      "bytes": 100926
+      "bytes": 107344
     }
   }
 }

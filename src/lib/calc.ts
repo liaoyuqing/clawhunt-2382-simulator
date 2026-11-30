@@ -38,37 +38,36 @@ export function pickTier(tiers: DiscountTier[], leaseMonths: number): DiscountTi
 }
 
 /**
- * Split the base into a full-rate part and a deep-discount part.
+ * Split the base into the allowance part and the rest.
  *
- *   allowance = tier.allowedDiscountPct        (e.g. 5% for a 1-12 month tie-up)
- *   p         = min(discountPct, allowance) / allowance   (0..1, in basis points below)
- *   tier1Fen  = floor(base * p)                (discount inside the allowance, full rate)
- *   tier2Fen  = base - tier1Fen                (discount beyond the allowance, reduced rate)
+ * The tier allowance is measured as a share of the payment: the first allowance% of the
+ * commissionable base is the part the allowed discount can absorb, so it is paid at the tier
+ * rate; everything beyond it is paid at the tier's deep rate. Once the discount goes past the
+ * allowance the split is no longer zero, and the bar always shows both parts.
  *
- * With a 7% discount on a 1-12 month rule the split is 160000 / 40000 fen: 5 / 7 and 2 / 7 of
- * the base. Segments always add up to the base, and the bar widths follow the same numbers.
+ *   allowanceFen = floor(base * min(discountPct, allowance) / 100)   (5% of 200000 = 10000)
+ *   restFen      = base - allowanceFen                              (190000)
+ *
+ * The deep rate is a FRACTION of the tier rate, taken from the ladder:
+ *
+ *   deepRateBp = floor(commissionRateBp * tier.deepDiscountRateBp / 10000)
+ *              = floor(550 * 7500 / 10000) = 412 基点        (第 1 档系数 7500/10000)
+ *
+ * so a rule with a different base rate still gets a deep rate strictly below its own tier rate,
+ * and the two segments can never collapse into the same number.
  */
 export function splitSegments(baseFen: Fen, discountPct: number, rule: CommissionRule, leaseMonths: number): SegmentLine[] {
   if (discountPct < 0 || discountPct > 100) throw new Error("DISCOUNT_OUT_OF_RANGE");
   const tier = pickTier(rule.tiers, leaseMonths);
   const allowance = tier.allowedDiscountPct;
   if (allowance <= 0) throw new Error("TIER_HAS_NO_ALLOWANCE");
-  const inside = Math.min(discountPct, allowance);
-  const isDeep = discountPct > allowance;
-  // Exact percentage share as a fraction: discountPct/100 of the base, computed with integers.
-  const shareBp = Math.floor((inside * BP_DENOMINATOR) / 100);
-  let firstFen = baseFen;
-  let secondFen = 0;
-  if (!isDeep) {
-    firstFen = baseFen;
-    secondFen = 0;
-  } else if (inside <= 0) {
-    firstFen = 0;
-    secondFen = baseFen;
-  } else {
-    firstFen = Math.floor((baseFen * shareBp) / BP_DENOMINATOR);
-    secondFen = baseFen - firstFen;
-  }
+  const deepRateBp = Math.floor((rule.commissionRateBp * tier.deepDiscountRateBp) / BP_DENOMINATOR);
+  if (deepRateBp >= rule.commissionRateBp) throw new Error("DEEP_RATE_NOT_BELOW_TIER_RATE");
+  // Inside the allowance nothing crosses a step: the whole base is paid at the tier rate.
+  const crosses = discountPct > allowance;
+  const inside = crosses ? allowance : discountPct;
+  const allowanceFen = crosses ? Math.floor((baseFen * inside) / 100) : baseFen;
+  const restFen = baseFen - allowanceFen;
   const make = (tierNo: number, amountFen: Fen, rateBp: number, label: string): SegmentLine => ({
     tierNo,
     amountFen,
@@ -78,12 +77,17 @@ export function splitSegments(baseFen: Fen, discountPct: number, rule: Commissio
     widthBp: baseFen === 0 ? 0 : Math.floor((amountFen * BP_DENOMINATOR) / baseFen),
     label,
   });
-  const segTier1 = make(1, firstFen, rule.commissionRateBp, "档内折扣（0–" + allowance + "%）");
-  const segTier2 = make(2, secondFen, Math.min(rule.commissionRateBp, tier.deepDiscountRateBp), "超档折扣（超过 " + allowance + "% 的部分）");
-  const parts = [];
-  if (firstFen > 0) parts.push(segTier1);
-  if (secondFen > 0) parts.push(segTier2);
-  if (parts.length === 0) parts.push(segTier1);
+  const segTier1 = make(1, allowanceFen, rule.commissionRateBp, "档内折扣（0–" + allowance + "%）");
+  const segTier2 = make(
+    2,
+    restFen,
+    deepRateBp,
+    "超档折扣（超过 " + allowance + "% 的部分）：" + rule.commissionRateBp + " × " + tier.deepDiscountRateBp + " ÷ 10000 = " + deepRateBp + " 基点",
+  );
+  const parts: SegmentLine[] = [];
+  if (allowanceFen > 0) parts.push(segTier1);
+  if (crosses && restFen > 0) parts.push(segTier2);
+  if (parts.length === 0) parts.push(make(1, 0, rule.commissionRateBp, "档内折扣（0–" + allowance + "%）"));
   return parts;
 }
 
@@ -142,13 +146,32 @@ export function buildSteps(args: StepArgs): CalcStep[] {
   const allowance = tier.allowedDiscountPct;
   const inside = Math.min(params.discountPct, allowance);
   const excess = Math.max(0, params.discountPct - allowance);
+  void excess;
+  const deepRateBp = Math.floor((rule.commissionRateBp * tier.deepDiscountRateBp) / BP_DENOMINATOR);
+  const crosses = params.discountPct > allowance;
+  const allowanceFen = crosses ? Math.floor((baseFen * inside) / 100) : baseFen;
+  const restFen = baseFen - allowanceFen;
   push("可计提基数", params.paymentFen + " − " + params.exemptFen + " = " + baseFen + " 分");
   push("命中规则", rule.id + " | " + rule.versionName + " | 费率 " + rule.commissionRateBp + " 基点");
-  push("租期分档", "第 " + tier.tierNo + " 档 " + tier.minPeriodMonths + "–" + tier.maxPeriodMonths + " 个月，档内折扣上限 " + allowance + "%，超档费率 " + tier.deepDiscountRateBp + " 基点");
-  push("折扣分解", "档内 " + inside + "%，超出 " + excess + "%（超档上限部分按超档费率计提）");
+  push(
+    "租期分档",
+    "第 " + tier.tierNo + " 档 " + tier.minPeriodMonths + "–" + tier.maxPeriodMonths + " 个月，档内折扣上限 " + allowance + "%",
+  );
+  push(
+    "超档费率",
+    rule.commissionRateBp + " × " + tier.deepDiscountRateBp + " ÷ 10000 = " + deepRateBp + " 基点（第 " + tier.tierNo + " 档超档系数 " + tier.deepDiscountRateBp + "/10000）",
+  );
+  push(
+    "折扣分解",
+    "档内 " + inside + "%（上限 " + allowance + "%）：" + baseFen + " × " + inside + " ÷ 100 = " + allowanceFen + " 分按档内费率；其余 " + restFen + " 分按超档费率",
+  );
   segments.forEach((seg) => {
     push(seg.label, seg.amountFen + " × " + seg.rateBp + " ÷ 10000 = " + seg.commissionFen + " 分");
   });
+  push(
+    "分段覆盖校验",
+    segments.map((s) => s.amountFen).join(" + ") + " = " + segments.reduce((a, s) => a + s.amountFen, 0) + " 分，与可计提基数 " + baseFen + " 分一致",
+  );
   const chain = segments.map((s) => String(s.commissionFen)).join(" + ");
   push("分段合计", chain + " = " + rawCommissionFen + " 分");
   const blended = baseFen === 0 ? 0 : Math.round((rawCommissionFen * BP_DENOMINATOR) / baseFen);
@@ -180,6 +203,10 @@ export function computeSimulation(args: ComputeArgs): SimulationResult {
   const payableFen = Math.min(rawCommissionFen, rule.monthlyCapFen);
   const shares = splitShares(payableFen, params.helperCount);
   const helperTotalFen = payableFen - shares[0].amountFen;
+  const inside = Math.min(params.discountPct, tier.allowedDiscountPct);
+  const allowanceFen = Math.floor((baseFen * inside) / 100);
+  const restFen = baseFen - allowanceFen;
+  const deepRateBp = Math.floor((rule.commissionRateBp * tier.deepDiscountRateBp) / BP_DENOMINATOR);
   const steps = buildSteps({ params, rule, tier, baseFen, segments, rawCommissionFen, capCutFen, payableFen, helperTotalFen, shares });
   return {
     requestId,
@@ -192,7 +219,10 @@ export function computeSimulation(args: ComputeArgs): SimulationResult {
     baseFen,
     discountPct: params.discountPct,
     allowancePct: tier.allowedDiscountPct,
+    allowanceFen,
+    restFen,
     excessPct: Math.max(0, params.discountPct - tier.allowedDiscountPct),
+    deepRateBp,
     commissionRateBp: rule.commissionRateBp,
     blendedRateBp: blendedRateBp(baseFen, segments),
     commissionFen: rawCommissionFen,

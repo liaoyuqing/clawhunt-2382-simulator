@@ -35,11 +35,19 @@ const SEEDS: RuleSeed[] = [
   { versionId: "ver-2026-draft", versionName: "2026 版（草稿 v3）", status: "draft", effectiveFrom: "2026-01-01", effectiveTo: null, level: "PLATINUM", leaseMonthsMin: 1, leaseMonthsMax: 24, leadSource: "ANY", baseRateBp: 720, floorPeriodMonths: 0 },
 ];
 
-/** Ladder shared by every rule: 1-12 / 13-23 / 24-36 months of tie-up. */
+/**
+ * Ladder shared by every rule: 1-12 / 13-23 / 24-36 months of tie-up.
+ *
+ * deepDiscountRateBp is a RATIO OF THE TIER OWN RATE, expressed in basis points of that rate,
+ * not an absolute commission rate: the excess part is paid at
+ *     commissionRateBp * deepDiscountRateBp / 10000
+ * so one ladder serves every rule row whatever its base rate, and the excess part is always
+ * strictly cheaper than the allowance part (75% / 60% / 50% of the tier rate).
+ */
 export const TIER_LADDER = [
   { tierNo: 1, minPeriodMonths: 1, maxPeriodMonths: 13, allowedDiscountPct: 5, deepDiscountRateBp: 7500 },
-  { tierNo: 2, minPeriodMonths: 13, maxPeriodMonths: 24, allowedDiscountPct: 8, deepDiscountRateBp: 5000 },
-  { tierNo: 3, minPeriodMonths: 24, maxPeriodMonths: 37, allowedDiscountPct: 12, deepDiscountRateBp: 2500 },
+  { tierNo: 2, minPeriodMonths: 13, maxPeriodMonths: 24, allowedDiscountPct: 8, deepDiscountRateBp: 6000 },
+  { tierNo: 3, minPeriodMonths: 24, maxPeriodMonths: 37, allowedDiscountPct: 12, deepDiscountRateBp: 5000 },
 ];
 
 export function buildRules(): CommissionRule[] {

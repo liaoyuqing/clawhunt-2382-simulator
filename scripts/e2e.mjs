@@ -48,9 +48,17 @@ await page.locator('[data-testid="result-body"]').screenshot({ path: barShot });
 log("AC1", "segment-bar visible", "true", String(barVisible), "docs/checks/screenshots/ac1-cross-tier-bar.png");
 log("AC1", "segment count", "2", String(segCount), "docs/checks/screenshots/ac1-cross-tier-bar.png");
 log("AC1", "segment amounts (fen)", "10000,190000", segAmounts.map((x) => x.amountFen).join(","), "docs/checks/screenshots/ac1-cross-tier-bar.png");
-log("AC1", "segment rate (bp)", "550,550", segAmounts.map((x) => x.rateBp).join(","), "docs/checks/screenshots/ac1-cross-tier-bar.png");
+log("AC1", "segment rate (bp)", "550,412", segAmounts.map((x) => x.rateBp).join(","), "docs/checks/screenshots/ac1-cross-tier-bar.png");
+log("AC1", "two segments use different rates", "true", String(segAmounts.length === 2 && segAmounts[0].rateBp !== segAmounts[1].rateBp), "docs/checks/screenshots/ac1-cross-tier-bar.png");
 log("AC1", "sum of segments = commissionable base", String(base), String(sumAmounts), "docs/checks/screenshots/ac1-cross-tier-bar.png");
 log("AC1", "bar width ratio = amount ratio", "1:19", segAmounts.map((x) => x.width).join(":") + " px", "docs/checks/screenshots/ac1-cross-tier-bar.png");
+
+const stepTexts = await page.locator('[data-testid="step-list"] li').evaluateAll((els) =>
+  els.map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim()),
+);
+const deepStep = stepTexts.find((s) => s.includes("超档费率")) ?? "";
+const deepOk = /550 \u00d7 7500 \u00f7 10000 = 412/.test(deepStep);
+log("AC1", "deep-rate formula row", "550 × 7500 ÷ 10000 = 412", deepOk ? "present" : (deepStep || "missing"), "docs/checks/screenshots/ac1-cross-tier-bar.png");
 
 // ---------- AC2: copy button ----------
 await page.click('[data-testid="copy-button"]');
@@ -127,5 +135,5 @@ writeFileSync(join(logDir, "ac-summary.json"), JSON.stringify(summary, null, 2) 
 writeFileSync(join(logDir, "e2e-raw.log"), readFileSync(join(logDir, "ac-states.log"), "utf8") + "\nEXIT=0\n", "utf8");
 process.stdout.write(readFileSync(join(logDir, "ac-states.log"), "utf8"));
 
-const ok = barVisible && segCount === 2 && sumAmounts === base && copyStatus === "copied" && lineMatch && draftPickerCount === 0;
+const ok = barVisible && segCount === 2 && sumAmounts === base && segAmounts[0].rateBp !== segAmounts[1].rateBp && deepOk && copyStatus === "copied" && lineMatch && draftPickerCount === 0;
 process.exit(ok ? 0 : 3);

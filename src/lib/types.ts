@@ -84,7 +84,13 @@ export interface SimulationResult {
   baseFen: Fen;
   discountPct: number;
   allowancePct: number;
+  /** fen of the base carried by the allowance segment (tier rate) */
+  allowanceFen: Fen;
+  /** fen of the base carried by the excess segment (deep rate); allowanceFen + restFen === baseFen */
+  restFen: Fen;
   excessPct: number;
+  /** deep rate actually applied to the excess segment = floor(commissionRateBp * ladder ratio / 10000) */
+  deepRateBp: number;
   commissionRateBp: number;
   blendedRateBp: number;
   commissionFen: Fen;
