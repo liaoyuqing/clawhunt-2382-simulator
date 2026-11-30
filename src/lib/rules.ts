@@ -39,7 +39,7 @@ const SEEDS: RuleSeed[] = [
 export const TIER_LADDER = [
   { tierNo: 1, minPeriodMonths: 1, maxPeriodMonths: 13, allowedDiscountPct: 5, deepDiscountRateBp: 7500 },
   { tierNo: 2, minPeriodMonths: 13, maxPeriodMonths: 24, allowedDiscountPct: 8, deepDiscountRateBp: 5000 },
-  { tierNo: 3, minPeriodMonths: 24, maxPeriodMonths: 36, allowedDiscountPct: 12, deepDiscountRateBp: 2500 },
+  { tierNo: 3, minPeriodMonths: 24, maxPeriodMonths: 37, allowedDiscountPct: 12, deepDiscountRateBp: 2500 },
 ];
 
 export function buildRules(): CommissionRule[] {

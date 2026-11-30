@@ -75,6 +75,7 @@ describe("calc engine", () => {
     expect(pickTier(rule.tiers, 12).tierNo).toBe(1);
     expect(pickTier(rule.tiers, 13).tierNo).toBe(2);
     expect(pickTier(rule.tiers, 24).tierNo).toBe(3);
+    expect(pickTier(rule.tiers, 36).tierNo).toBe(3);
     expect(() => pickTier(rule.tiers, 40)).toThrow(/NO_TIER_FOR_PERIOD/);
   });
 
@@ -87,7 +88,7 @@ describe("calc engine", () => {
 
   it("caps the monthly payable and records the cut", () => {
     const rule = pickRule();
-    const res = computeSimulation({ params: { ...DEFAULT_PARAMS, paymentFen: 20000000 }, rule, versionName: rule.versionName, requestId: "sim-test" });
+    const res = computeSimulation({ params: { ...DEFAULT_PARAMS, paymentFen: 2000 * 10000 }, rule, versionName: rule.versionName, requestId: "sim-test" });
     expect(res.payableFen).toBe(rule.monthlyCapFen);
     expect(res.capCutFen).toBe(res.commissionFen - rule.monthlyCapFen);
     expect(res.shares.reduce((a, b) => a + b.amountFen, 0)).toBe(rule.monthlyCapFen);

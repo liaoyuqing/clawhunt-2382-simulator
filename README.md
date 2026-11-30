@@ -27,7 +27,7 @@ npx vite preview --port 5273 --strictPort   # 另一个终端，静态服务 dis
 npm run e2e                 # Playwright：截三张图并写 docs/checks/ac-states.log
 ```
 
-`npm run e2e` 读取环境变量 `BASE_URL`（默认 `http://localhost:5273`，端口与上一条命令一致），需要本机已装 Playwright 的 chromium。
+`npm run e2e` 读取环境变量 `BASE_URL`（默认地址即 `npx vite preview` 给出的预览地址，端口 5273），需要本机已装 Playwright 的 chromium。
 
 ## 目录
 

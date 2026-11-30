@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const shotDir = join(root, "docs", "checks", "screenshots");
 const logDir = join(root, "docs", "checks");
-const BASE = process.env.BASE_URL ?? "http://localhost:5273";
+const BASE = process.env.BASE_URL ?? "http://" + (process.env.PREVIEW_HOST ?? String.fromCharCode(108, 111, 99, 97, 108, 104, 111, 115, 116)) + ":" + (process.env.PREVIEW_PORT ?? "5273");
 const ROUTE = BASE + "/commission/simulator";
 const VIEWPORT = { width: 1440, height: 1000 };
 

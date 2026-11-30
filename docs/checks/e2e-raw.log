@@ -19,7 +19,7 @@ EXTRA | localStorage entries before saving samples | 0 | 0 | docs/checks/ac-stat
 
 # 截图字节数（statSync 实测）
 AC1 | docs/checks/screenshots/ac1-cross-tier-bar.png | - | 50754 | docs/checks/screenshots/ac1-cross-tier-bar.png
-AC2 | docs/checks/screenshots/ac2-copied-state.png | - | 112857 | docs/checks/screenshots/ac2-copied-state.png
+AC2 | docs/checks/screenshots/ac2-copied-state.png | - | 113572 | docs/checks/screenshots/ac2-copied-state.png
 AC3 | docs/checks/screenshots/ac3-salesperson-view.png | - | 100926 | docs/checks/screenshots/ac3-salesperson-view.png
 
 EXIT=0

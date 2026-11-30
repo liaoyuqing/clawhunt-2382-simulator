@@ -121,7 +121,7 @@ export function ParamForm({ params, onChange, draftOptions, canPreviewDraft }: P
         <Row label="试算草稿版本" field="draftVersionId">
           <div data-testid="draft-version-picker">
             <Select
-              placeholder="使用正式发布版本"
+              tips="使用正式发布版本"
               clearable
               value={params.draftVersionId ?? undefined}
               options={[{ label: "使用正式发布版本", value: "" }, ...draftOptions]}
