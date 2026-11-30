@@ -1,0 +1,34 @@
+{
+  "clipboardLines": 12,
+  "clipMatchesDom": true,
+  "segments": [
+    {
+      "tier": "1",
+      "amountFen": 10000,
+      "rateBp": 550,
+      "px": 44
+    },
+    {
+      "tier": "2",
+      "amountFen": 190000,
+      "rateBp": 550,
+      "px": 796
+    }
+  ],
+  "base": 200000,
+  "externalRequests": 0,
+  "png": {
+    "ac1": {
+      "path": "docs/checks/screenshots/ac1-cross-tier-bar.png",
+      "bytes": 50754
+    },
+    "ac2": {
+      "path": "docs/checks/screenshots/ac2-copied-state.png",
+      "bytes": 112857
+    },
+    "ac3": {
+      "path": "docs/checks/screenshots/ac3-salesperson-view.png",
+      "bytes": 100926
+    }
+  }
+}

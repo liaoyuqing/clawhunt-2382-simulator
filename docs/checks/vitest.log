@@ -1,0 +1,21 @@
+==== test EXIT=0 ====
+
+ RUN  v2.1.8 E:/AI接单/Clawhunt/delivery/work/2382/repo
+
+ ✓ src/lib/__tests__/mockApi.test.ts (5 tests) 8ms
+ ✓ src/lib/__tests__/storage.test.ts (3 tests) 9ms
+ ✓ src/lib/__tests__/clipboard.test.ts (2 tests) 9ms
+ ✓ src/lib/__tests__/calc.test.ts (10 tests) 14ms
+ ✓ src/pages/__tests__/CommissionSimulator.test.tsx (6 tests) 3126ms
+   ✓ auto simulation > debounces 500 ms and fires exactly one simulation for a burst of edits 384ms
+   ✓ copy button > writes text that matches the rendered steps line by line 906ms
+   ✓ cross-tier bar > gives every bar segment the amount and rate returned by the mock 871ms
+   ✓ saved samples > stops at 20 entries in localStorage and never touches the network 833ms
+
+ Test Files  5 passed (5)
+      Tests  26 passed (26)
+   Start at  14:33:48
+   Duration  24.46s (transform 7.52s, setup 1.41s, collect 16.88s, tests 3.17s, environment 4.17s, prepare 565ms)
+
+
+EXIT=0

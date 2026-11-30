@@ -1,0 +1,36 @@
+{
+  "name": "clawhunt-2382-simulator",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Commission simulator workbench page (mock-backed React 18 + TypeScript + TDesign + Vite).",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs",
+    "ac-log": "node scripts/make-ac-log.mjs",
+    "checks": "node scripts/run-checks.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.0",
+    "tdesign-icons-react": "0.4.1",
+    "tdesign-react": "1.11.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/react": "^16.1.0",
+    "@types/node": "22.10.1",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "jsdom": "25.0.1",
+    "typescript": "5.6.3",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
+  }
+}

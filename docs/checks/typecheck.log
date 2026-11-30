@@ -1,0 +1,7 @@
+==== typecheck EXIT=0 ====
+
+> clawhunt-2382-simulator@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+EXIT=0
